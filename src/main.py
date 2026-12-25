@@ -1,6 +1,7 @@
 import argparse
 import csv
 import json
+import os
 import sys
 from collections.abc import Iterable, Iterator
 from pathlib import Path
@@ -131,10 +132,17 @@ def get_args() -> Arguments:
         ),
     )
 
-    for argument in ["input", "output"]:
+    arguments = {
+        "input": "path to an input file",
+        "output": (
+            "path to an output file "
+            "(an existing file will be rewritten)"
+        ),
+    }
+    for argument, description in arguments.items():
         parser.add_argument(
             f"--{argument}",
-            help=f"path to an {argument} file",
+            help=description,
             required=True,
             metavar="FILE",
         )
@@ -152,17 +160,56 @@ def write_items(generator: Iterator[Item], path: Path) -> None:
         json.dump(list(generator), file)
 
 
+def get_input_path(input_path_value: str) -> Path:
+    """Проверить доступ ко входному файлу
+
+    Args:
+        input_path_value: Путь к входному файлу
+
+    Returns:
+        Значение пути (Path) к входному файлу
+    """
+    input_path = Path(input_path_value)
+    if input_path.exists():
+        can_read = os.access(input_path, os.R_OK)
+        if not can_read:
+            raise ValueError("Нет доступа к входному файлу")
+    else:
+        raise ValueError("Входной файл не найден")
+    return input_path
+
+
+def get_output_path(output_path_value: str) -> Path:
+    """Проверить доступ к выходному файлу
+
+    Args:
+        input_path_value: Путь к выходному файлу
+
+    Returns:
+        Значение пути (Path) к выходному файлу
+    """
+    output_path = Path(output_path_value)
+    if output_path.exists():
+        can_write = os.access(output_path, os.W_OK)
+        if not can_write:
+            raise ValueError("Выходной файл недоступен для чтения")
+    else:
+        parent = output_path.parent
+        can_create = parent.is_dir() and os.access(parent, os.W_OK | os.X_OK)
+        if not can_create:
+            raise ValueError("Невозможно создать выходной файл")
+    return output_path
+
+
 def main() -> None:
     args = get_args()
     input_path_value = args.get("input", "")
     output_path_value = args.get("output", "")
 
     try:
-        input_path = Path(input_path_value)
-        if not input_path_value or not input_path.exists():
-            raise ValueError("Входной файл не найден")
+        input_path = get_input_path(input_path_value)
+        output_path = get_output_path(output_path_value)
 
-        output_path = Path(output_path_value)
         generator = parse_file(input_path)
         write_items(generator, output_path)
     except ValueError as exc:
