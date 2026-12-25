@@ -37,7 +37,7 @@ def get_category(text: str) -> str:
 def get_priority(text: str, category: str) -> str:
     critical_keywords: list[str] = ["срочно", "критично", "недоступен всем"]
     for keyword in critical_keywords:
-        if text.find(keyword):
+        if text.find(keyword) > -1:
             return PRIORITY_HIGH
 
     if category in [CATEGORY_ACCESS, CATEGORY_BUG]:
