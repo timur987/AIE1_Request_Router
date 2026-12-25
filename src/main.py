@@ -28,43 +28,60 @@ def get_items_generator(data):
         yield item
 
 
-def parse_json(path: Path) -> list[dict[str, str]]:
-    # TODO: Вынести открытие файла в main
+def load_json_data(file):
+    return json.load(file)
+
+
+def load_csv_data(file) -> csv.DictReader:
+    return csv.DictReader(file)
+
+
+def parse_file(path: Path) -> list[dict[str, str]]:
+    if not path.exists():
+        raise ValueError("Файл не найден")
+
     with path.open("r", encoding="utf-8") as file:
-        data = json.load(file)
+        file_extension = path.suffix.lower()
+        match file_extension:
+            case ".csv":
+                data = load_csv_data(file)
+            case ".json":
+                data = load_json_data(file)
+            case _:
+                raise ValueError(
+                    f"Неподдерживаемый формат файла {file_extension}"
+                )
+
+        if not data:
+            raise ValueError("Данные отсутствуют")
+
         generator = get_items_generator(data)
         return list(generator)
 
     return []  # Fallback
 
 
-def parse_csv(path: Path) -> list[dict[str, str]]:
-    with path.open("r", encoding="utf-8") as file:
-        iterator = csv.DictReader(file)
-        generator = get_items_generator(iterator)
-        return list(generator)
-
-
-def main():
+def main() -> None:
     root_dir = Path(__file__).resolve().parent.parent
     datasets_dir = root_dir / "datasets"
 
     try:
         # Parse JSON values
         json_path = datasets_dir / "requests.json"
-        # Файл для тестирования пропущенных полей:
+        # Файл для тестирования пропущенных полей, TODO: убрать
         # json_path = datasets_dir / "missing-field.json"
+        # json_path = datasets_dir / ".gitkeep"
 
-        parsed_json_items = parse_json(json_path)
+        parsed_json_items = parse_file(json_path)
         print(*parsed_json_items)  # TODO: Remove debug
 
         # Parse CSV values
         csv_path = datasets_dir / "requests.csv"
-        parsed_csv_items = parse_csv(csv_path)
+        parsed_csv_items = parse_file(csv_path)
         print(*parsed_csv_items)  # TODO: Remove debug
-    except ValueError:
+    except ValueError as exc:
         # TODO: Вывести понятное сообщение
-        print("Ошибка в данных")
+        print(f"Ошибка: {str(exc).lower()}")
         # TODO: Вернуть exit code 1
 
 
