@@ -1,13 +1,6 @@
 import csv
 import json
-from dataclasses import dataclass
 from pathlib import Path
-
-
-@dataclass(frozen=True)
-class Request:
-    id: int
-    text: str
 
 
 def get_json_generator(file):
