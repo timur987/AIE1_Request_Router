@@ -60,8 +60,8 @@ def route_request(item: Item) -> Item:
     }
 
 
-def get_items_generator(data: Iterable[Item]) -> Iterator[Item]:
-    """Создадим генератор обработки входных данных.
+def prepare_items_generator(data: Iterable[Item]) -> Iterator[Item]:
+    """Создадим генератор подготовки входных данных.
 
     Args:
         data: Список для JSON или итератор для CSV.
@@ -115,9 +115,7 @@ def parse_file(path: Path) -> Iterator[Item]:
         if not data:
             raise ValueError("Данные отсутствуют")
 
-        # Важно: генератор должен быть использован внутри context manager
-        generator = get_items_generator(data)
-
+        generator = prepare_items_generator(data)
         for item in generator:
             yield route_request(item)
 
