@@ -9,8 +9,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import TextIO
 
-type Item = dict[str, str]
-type Arguments = dict[str, str]
+Item = dict[str, str]
+Arguments = dict[str, str]
 
 CATEGORY_ACCESS = "access"
 CATEGORY_BILLING = "billing"
