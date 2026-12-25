@@ -14,4 +14,17 @@
 
 ### Как запустить?
 
-**TBC**
+Для получения помощи по использованию программы:
+```bash
+python src/main.py --help
+```
+
+Для обработки файла JSON:
+```bash
+python src/main.py --input datasets/requests.json --output src/result.json
+```
+
+Для обработки файла CSV:
+```bash
+python src/main.py --input datasets/requests.csv --output src/result.json
+```
