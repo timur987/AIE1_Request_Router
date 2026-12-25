@@ -117,7 +117,7 @@ def parse_file(path: Path, file: TextIO) -> Iterator[Item]:
     return data
 
 
-def normalize_data(data: Iterable[Item]) -> Iterator[Item]:
+def route_data(data: Iterable[Item]) -> Iterator[Item]:
     for item in prepare_items_generator(data):
         yield route_request(item)
 
@@ -212,8 +212,8 @@ def main() -> None:
 
         with input_path.open("r", encoding="utf-8") as input_file:
             data = parse_file(input_path, input_file)
-            normalized_data = normalize_data(data)
-            write_items(normalized_data, output_path)
+            routed_data = route_data(data)
+            write_items(routed_data, output_path)
     except ValueError as exc:
         print(f"Ошибка: {str(exc).lower()}")
         sys.exit(1)
