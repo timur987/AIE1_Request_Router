@@ -1,9 +1,12 @@
 import csv
 import json
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 
+type Item = dict[str, str]
 
-def get_items_generator(data):
+
+def get_items_generator(data: Iterable[Item]) -> Iterator[Item]:
     """Создадим генератор обработки входных данных.
 
     Args:
@@ -15,15 +18,12 @@ def get_items_generator(data):
     required_keys = ["id", "text"]
 
     for row in data:
-        item: dict[str, str] = {}
+        item: Item = {}
         # Проверим наличие полей
         for key in required_keys:
-            item[key] = row.get(key)
-            if not item[key]:
+            item[key] = row.get(key, "").strip()
+            if not item[key] or not len(item[key]):
                 raise ValueError(f"Отсутствует поле {key}")
-            else:
-                # Очистим данные
-                item[key] = item[key].strip()
 
         yield item
 
@@ -36,7 +36,7 @@ def load_csv_data(file) -> csv.DictReader:
     return csv.DictReader(file)
 
 
-def parse_file(path: Path) -> list[dict[str, str]]:
+def parse_file(path: Path) -> list[Item]:
     if not path.exists():
         raise ValueError("Файл не найден")
 
