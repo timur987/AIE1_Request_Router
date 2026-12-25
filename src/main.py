@@ -13,10 +13,13 @@ class Request:
 def get_json_generator(file):
     data = json.load(file)
     for item in data:
-        yield Request(item.get("id"), item.get("text"))
+        yield {
+            "id": item.get("id").strip(),
+            "text": item.get("text").strip(),
+        }
 
 
-def parse_json(path: Path) -> list[Request]:
+def parse_json(path: Path) -> list[dict[str, str]]:
     # TODO: Вынести открытие файла в main
     with path.open("r", encoding="utf-8") as file:
         generator = get_json_generator(file)
@@ -29,10 +32,13 @@ def parse_json(path: Path) -> list[Request]:
 def get_csv_generator(file):
     iterator = csv.DictReader(file)
     for row in iterator:
-        yield Request(row.get("id"), row.get("text"))
+        yield {
+            "id": row.get("id").strip(),
+            "text": row.get("text").strip(),
+        }
 
 
-def parse_csv(path: Path) -> list[Request]:
+def parse_csv(path: Path) -> list[dict[str, str]]:
     with path.open("r", encoding="utf-8") as file:
         generator = get_csv_generator(file)
         return list(generator)
