@@ -28,3 +28,10 @@ python3 src/main.py --input datasets/requests.json --output src/result.json
 ```bash
 python3 src/main.py --input datasets/requests.csv --output src/result.json
 ```
+
+### Статистика по категориям
+
+Для вывода статистики в stdout можно использовать ключ `--stats`, например:
+```bash
+python3 src/main.py --input datasets/requests.json --output src/result.json --stats
+```
