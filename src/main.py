@@ -82,7 +82,7 @@ def prepare_items_generator(data: Iterable[Item]) -> Iterator[Item]:
             if key not in row:
                 raise ValueError(f"Отсутствует поле {key}")
             # Проверяем содержимое поля
-            trimmed = row.get(key, "").strip()
+            trimmed = str(row.get(key, "")).strip()
             if not len(trimmed):
                 raise ValueError(f"Поле {key} пусто")
             # Нормализуем содержимое поля
