@@ -159,10 +159,20 @@ def get_args() -> Arguments:
             metavar="FILE",
         )
 
+    parser.add_argument(
+        "--stats",
+        help="Показать статистику по категориям",
+        action="store_true",
+        required=False,
+    )
+
     args = parser.parse_args()
     result: Arguments = {}
     for argument in ["input", "output"]:
         result[argument] = getattr(args, argument, "")
+
+    if getattr(args, "stats", False):
+        result["stats"] = "stats"
 
     return result
 
@@ -214,11 +224,11 @@ def get_output_path(output_path_value: str) -> Path:
 
 
 @contextmanager
-def manage_categories():
+def manage_categories(show_stats: bool):
     """Бонусное задание - вывод статистики по категориям."""
     counter: defaultdict[str, int] = defaultdict(int)
     yield counter
-    if len(counter):
+    if show_stats and len(counter):
         print("Обработанные запросы по категориям:")
         for category, count in counter.items():
             print(f"- {category}: {count}")
@@ -228,6 +238,7 @@ def main() -> None:
     args = get_args()
     input_path_value = args.get("input", "")
     output_path_value = args.get("output", "")
+    show_stats = len(args.get("stats", "")) > 0
 
     try:
         input_path = get_input_path(input_path_value)
@@ -235,7 +246,7 @@ def main() -> None:
 
         with input_path.open("r", encoding="utf-8") as input_file:
             data = parse_file(input_path, input_file)
-            with manage_categories() as counter:
+            with manage_categories(show_stats) as counter:
                 routed_data = route_data(data, counter)
                 write_items(routed_data, output_path)
     except ValueError as exc:
