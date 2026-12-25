@@ -128,7 +128,7 @@ def get_args() -> Arguments:
         epilog=(
             "Example: python src/main.py "
             "--input datasets/requests.json "
-            "--output /tmp/result.json"
+            "--output src/result.json"
         ),
     )
 
