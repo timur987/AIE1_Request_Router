@@ -7,7 +7,6 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import TextIO
 
 Item = dict[str, str]
 Arguments = dict[str, str]
@@ -91,33 +90,38 @@ def prepare_items_generator(data: Iterable[Item]) -> Iterator[Item]:
         yield item
 
 
-def load_json_data(file):
-    try:
-        return json.load(file)
-    except json.JSONDecodeError:
-        raise ValueError("JSON поврежден")
+def load_json_data(path: Path):
+    with path.open("r", encoding="utf-8") as file:
+        try:
+            data = json.load(file)
+            if (
+                not isinstance(data, list)
+                or not all(isinstance(r, dict) for r in data)
+            ):
+                raise ValueError("Данные не являются списком словарей")
+            yield from data
+        except json.JSONDecodeError:
+            raise ValueError("JSON поврежден")
 
 
-def load_csv_data(file) -> csv.DictReader:
-    return csv.DictReader(file)
+def load_csv_data(path: Path):
+    with path.open("r", encoding="utf-8") as file:
+        data = csv.DictReader(file)
+        yield from data
 
 
-def parse_file(path: Path, file: TextIO) -> Iterator[Item]:
+def parse_file(path: Path) -> Iterator[Item]:
     file_extension = path.suffix.lower()
     match file_extension:
         case ".csv":
-            data = load_csv_data(file)
+            data = load_csv_data(path)
         case ".json":
-            data = load_json_data(file)
+            data = load_json_data(path)
         case _:
             raise ValueError(
                 f"Неподдерживаемый формат файла {file_extension}"
             )
 
-    if not data:
-        raise ValueError("Данные отсутствуют")
-    if not isinstance(data, list) or not all(isinstance(r, dict) for r in data):
-        raise ValueError("Данные не являются списком словарей")
     return data
 
 
@@ -250,16 +254,17 @@ def main() -> None:
         input_path = get_input_path(input_path_value)
         output_path = get_output_path(output_path_value)
 
-        with input_path.open("r", encoding="utf-8") as input_file:
-            data = parse_file(input_path, input_file)
-            with manage_categories(show_stats) as counter:
-                routed_data = route_data(data, counter)
-                write_items(routed_data, output_path)
+        data = parse_file(input_path)
+        with manage_categories(show_stats) as counter:
+            routed_data = route_data(data, counter)
+            write_items(routed_data, output_path)
     except ValueError as exc:
         print(f"Ошибка: {str(exc).lower()}")
         sys.exit(1)
     except OSError as exc:
-        print(f"Ошибка: не удалось прочитать или записать файл ({exc.strerror})")
+        print(
+            f"Ошибка: не удалось прочитать или записать файл ({exc.strerror})"
+            )
         sys.exit(1)
 
 
