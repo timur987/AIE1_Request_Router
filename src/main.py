@@ -147,19 +147,24 @@ def get_args() -> Arguments:
     return result
 
 
+def write_items(generator: Iterator[Item], path: Path) -> None:
+    with path.open("w", encoding="utf-8") as file:
+        json.dump(list(generator), file)
+
+
 def main() -> None:
     args = get_args()
     input_path_value = args.get("input", "")
-    # output_path_value = args.get("output", "")
+    output_path_value = args.get("output", "")
 
     try:
         input_path = Path(input_path_value)
         if not input_path_value or not input_path.exists():
             raise ValueError("Входной файл не найден")
 
-        # generator = parse_file(input_path)
-        # for routed_request in generator:
-            # pass # TODO: Write to output file
+        output_path = Path(output_path_value)
+        generator = parse_file(input_path)
+        write_items(generator, output_path)
     except ValueError as exc:
         print(f"Ошибка: {str(exc).lower()}")
         sys.exit(1)
