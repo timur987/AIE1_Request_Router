@@ -116,6 +116,8 @@ def parse_file(path: Path, file: TextIO) -> Iterator[Item]:
 
     if not data:
         raise ValueError("Данные отсутствуют")
+    if not isinstance(data, list) or not all(isinstance(r, dict) for r in data):
+        raise ValueError("Данные не являются списком словарей")
     return data
 
 
@@ -193,6 +195,8 @@ def get_input_path(input_path_value: str) -> Path:
     """
     input_path = Path(input_path_value)
     if input_path.exists():
+        if not input_path.is_file():
+            raise ValueError("Входной путь не является файлом")
         can_read = os.access(input_path, os.R_OK)
         if not can_read:
             raise ValueError("Нет доступа к входному файлу")
@@ -212,6 +216,8 @@ def get_output_path(output_path_value: str) -> Path:
     """
     output_path = Path(output_path_value)
     if output_path.exists():
+        if output_path.is_dir():
+            raise ValueError("Выходной путь указывает на папку")
         can_write = os.access(output_path, os.W_OK)
         if not can_write:
             raise ValueError("Выходной файл недоступен для чтения")
@@ -251,6 +257,9 @@ def main() -> None:
                 write_items(routed_data, output_path)
     except ValueError as exc:
         print(f"Ошибка: {str(exc).lower()}")
+        sys.exit(1)
+    except OSError as exc:
+        print(f"Ошибка: не удалось прочитать или записать файл ({exc.strerror})")
         sys.exit(1)
 
 
