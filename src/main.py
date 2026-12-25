@@ -62,27 +62,16 @@ def parse_file(path: Path) -> list[Item]:
 
 
 def main() -> None:
-    root_dir = Path(__file__).resolve().parent.parent
-    datasets_dir = root_dir / "datasets"
+    # root_dir = Path(__file__).resolve().parent.parent
+    # TODO: Get filepath from input parameters
 
     try:
-        # Parse JSON values
-        json_path = datasets_dir / "requests.json"
-        # Файл для тестирования пропущенных полей, TODO: убрать
-        # json_path = datasets_dir / "missing-field.json"
-        # json_path = datasets_dir / ".gitkeep"
-
-        parsed_json_items = parse_file(json_path)
-        print(*parsed_json_items)  # TODO: Remove debug
-
-        # Parse CSV values
-        csv_path = datasets_dir / "requests.csv"
-        parsed_csv_items = parse_file(csv_path)
-        print(*parsed_csv_items)  # TODO: Remove debug
-    except ValueError as exc:
+        # TODO: use `parse_file(json_path)` to parse data from a file
+        pass  # TODO: put the next stage code here
+    except ValueError:
         # TODO: Вывести понятное сообщение
-        print(f"Ошибка: {str(exc).lower()}")
         # TODO: Вернуть exit code 1
+        pass
 
 
 if __name__ == "__main__":
