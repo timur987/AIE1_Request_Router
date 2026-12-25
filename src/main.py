@@ -126,7 +126,7 @@ def get_args() -> Arguments:
         description="Process requests provided as CSV and JSON files.",
         epilog=(
             "Example: python src/main.py "
-            "--input src/data/requests.json "
+            "--input datasets/requests.json "
             "--output /tmp/result.json"
         ),
     )
