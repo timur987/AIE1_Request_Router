@@ -90,7 +90,10 @@ def prepare_items_generator(data: Iterable[Item]) -> Iterator[Item]:
 
 
 def load_json_data(file):
-    return json.load(file)
+    try:
+        return json.load(file)
+    except json.JSONDecodeError:
+        raise ValueError("JSON поврежден")
 
 
 def load_csv_data(file) -> csv.DictReader:
