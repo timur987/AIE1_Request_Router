@@ -46,6 +46,16 @@ def get_priority(text: str, category: str) -> str:
     return PRIORITY_LOW
 
 
+def route_request(item: Item) -> Item:
+    text = item.get("text", "")
+    category = get_category(text)
+    return {
+        "id": item.get("id", ""),
+        "category": category,
+        "priority": get_priority(text, category),
+    }
+
+
 def get_items_generator(data: Iterable[Item]) -> Iterator[Item]:
     """Создадим генератор обработки входных данных.
 
@@ -61,9 +71,14 @@ def get_items_generator(data: Iterable[Item]) -> Iterator[Item]:
         item: Item = {}
         # Проверим наличие полей
         for key in required_keys:
-            trimmed = row.get(key, "").strip()
-            if not item[key] or not len(trimmed):
+            # Проверяем наличие поля
+            if key not in row:
                 raise ValueError(f"Отсутствует поле {key}")
+            # Проверяем содержимое поля
+            trimmed = row.get(key, "").strip()
+            if not len(trimmed):
+                raise ValueError(f"Поле {key} пусто")
+            # Нормализуем содержимое поля
             item[key] = normalize(trimmed)
 
         yield item
@@ -96,13 +111,11 @@ def parse_file(path: Path) -> Iterator[Item]:
         if not data:
             raise ValueError("Данные отсутствуют")
 
-        return get_items_generator(data)
+        # Важно: генератор должен быть использован внутри context manager
+        generator = get_items_generator(data)
 
-    return iter([])  # Fallback
-
-
-# def route_request(item: Item) -> ProcessedItem:
-#     pass
+        for item in generator:
+            yield route_request(item)
 
 
 def main() -> None:
