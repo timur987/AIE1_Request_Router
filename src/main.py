@@ -1,9 +1,12 @@
+import argparse
 import csv
 import json
+import sys
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 type Item = dict[str, str]
+type Arguments = dict[str, str]
 
 CATEGORY_ACCESS = "access"
 CATEGORY_BILLING = "billing"
@@ -118,17 +121,48 @@ def parse_file(path: Path) -> Iterator[Item]:
             yield route_request(item)
 
 
+def get_args() -> Arguments:
+    parser = argparse.ArgumentParser(
+        description="Process requests provided as CSV and JSON files.",
+        epilog=(
+            "Example: python src/main.py "
+            "--input src/data/requests.json "
+            "--output /tmp/result.json"
+        ),
+    )
+
+    for argument in ["input", "output"]:
+        parser.add_argument(
+            f"--{argument}",
+            help=f"path to an {argument} file",
+            required=True,
+            metavar="FILE",
+        )
+
+    args = parser.parse_args()
+    result: Arguments = {}
+    for argument in ["input", "output"]:
+        result[argument] = getattr(args, argument, "")
+
+    return result
+
+
 def main() -> None:
-    # root_dir = Path(__file__).resolve().parent.parent
-    # TODO: Get filepath from input parameters
+    args = get_args()
+    input_path_value = args.get("input", "")
+    # output_path_value = args.get("output", "")
 
     try:
-        # TODO: use `parse_file(json_path)` to parse data from a file
-        pass  # TODO: put the next stage code here
-    except ValueError:
-        # TODO: Вывести понятное сообщение
-        # TODO: Вернуть exit code 1
-        pass
+        input_path = Path(input_path_value)
+        if not input_path_value or not input_path.exists():
+            raise ValueError("Входной файл не найден")
+
+        # generator = parse_file(input_path)
+        # for routed_request in generator:
+            # pass # TODO: Write to output file
+    except ValueError as exc:
+        print(f"Ошибка: {str(exc).lower()}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
