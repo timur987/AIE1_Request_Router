@@ -144,7 +144,7 @@ def get_args() -> Arguments:
     parser = argparse.ArgumentParser(
         description="Process requests provided as CSV and JSON files.",
         epilog=(
-            "Example: python src/main.py "
+            "Example: python3 src/main.py "
             "--input datasets/requests.json "
             "--output src/result.json"
         ),
