@@ -3,7 +3,9 @@ import csv
 import json
 import os
 import sys
+from collections import defaultdict
 from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import TextIO
 
@@ -117,9 +119,19 @@ def parse_file(path: Path, file: TextIO) -> Iterator[Item]:
     return data
 
 
-def route_data(data: Iterable[Item]) -> Iterator[Item]:
+def route_data(
+    data: Iterable[Item],
+    counter: defaultdict[str, int],
+) -> Iterator[Item]:
     for item in prepare_items_generator(data):
-        yield route_request(item)
+        routed_item = route_request(item)
+
+        # Prepare category stats
+        category = routed_item.get("category")
+        if category is not None:
+            counter[category] += 1
+
+        yield routed_item
 
 
 def get_args() -> Arguments:
@@ -201,6 +213,17 @@ def get_output_path(output_path_value: str) -> Path:
     return output_path
 
 
+@contextmanager
+def manage_categories():
+    """Бонусное задание - вывод статистики по категориям."""
+    counter: defaultdict[str, int] = defaultdict(int)
+    yield counter
+    if len(counter):
+        print("Обработанные запросы по категориям:")
+        for category, count in counter.items():
+            print(f"- {category}: {count}")
+
+
 def main() -> None:
     args = get_args()
     input_path_value = args.get("input", "")
@@ -212,8 +235,9 @@ def main() -> None:
 
         with input_path.open("r", encoding="utf-8") as input_file:
             data = parse_file(input_path, input_file)
-            routed_data = route_data(data)
-            write_items(routed_data, output_path)
+            with manage_categories() as counter:
+                routed_data = route_data(data, counter)
+                write_items(routed_data, output_path)
     except ValueError as exc:
         print(f"Ошибка: {str(exc).lower()}")
         sys.exit(1)
