@@ -184,8 +184,12 @@ def get_args() -> Arguments:
 
 
 def write_items(generator: Iterator[Item], path: Path) -> None:
+    data = list(generator)
+    if not data:
+        raise ValueError("Нет данных для записи")
+
     with path.open("w", encoding="utf-8") as file:
-        json.dump(list(generator), file)
+        json.dump(data, file)
 
 
 def get_input_path(input_path_value: str) -> Path:
