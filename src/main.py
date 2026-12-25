@@ -5,6 +5,7 @@ import os
 import sys
 from collections.abc import Iterable, Iterator
 from pathlib import Path
+from typing import TextIO
 
 type Item = dict[str, str]
 type Arguments = dict[str, str]
@@ -96,28 +97,26 @@ def load_csv_data(file) -> csv.DictReader:
     return csv.DictReader(file)
 
 
-def parse_file(path: Path) -> Iterator[Item]:
-    if not path.exists():
-        raise ValueError("Файл не найден")
+def parse_file(path: Path, file: TextIO) -> Iterator[Item]:
+    file_extension = path.suffix.lower()
+    match file_extension:
+        case ".csv":
+            data = load_csv_data(file)
+        case ".json":
+            data = load_json_data(file)
+        case _:
+            raise ValueError(
+                f"Неподдерживаемый формат файла {file_extension}"
+            )
 
-    with path.open("r", encoding="utf-8") as file:
-        file_extension = path.suffix.lower()
-        match file_extension:
-            case ".csv":
-                data = load_csv_data(file)
-            case ".json":
-                data = load_json_data(file)
-            case _:
-                raise ValueError(
-                    f"Неподдерживаемый формат файла {file_extension}"
-                )
+    if not data:
+        raise ValueError("Данные отсутствуют")
+    return data
 
-        if not data:
-            raise ValueError("Данные отсутствуют")
 
-        generator = prepare_items_generator(data)
-        for item in generator:
-            yield route_request(item)
+def normalize_data(data: Iterable[Item]) -> Iterator[Item]:
+    for item in prepare_items_generator(data):
+        yield route_request(item)
 
 
 def get_args() -> Arguments:
@@ -208,8 +207,10 @@ def main() -> None:
         input_path = get_input_path(input_path_value)
         output_path = get_output_path(output_path_value)
 
-        generator = parse_file(input_path)
-        write_items(generator, output_path)
+        with input_path.open("r", encoding="utf-8") as input_file:
+            data = parse_file(input_path, input_file)
+            normalized_data = normalize_data(data)
+            write_items(normalized_data, output_path)
     except ValueError as exc:
         print(f"Ошибка: {str(exc).lower()}")
         sys.exit(1)
