@@ -3,8 +3,7 @@ import json
 from pathlib import Path
 
 
-def get_json_generator(file):
-    data = json.load(file)
+def get_items_generator(data):
     for item in data:
         yield {
             "id": item.get("id").strip(),
@@ -15,25 +14,17 @@ def get_json_generator(file):
 def parse_json(path: Path) -> list[dict[str, str]]:
     # TODO: Вынести открытие файла в main
     with path.open("r", encoding="utf-8") as file:
-        generator = get_json_generator(file)
-        # TODO: вынести проход по генератору в main
+        data = json.load(file)
+        generator = get_items_generator(data)
         return list(generator)
 
     return []  # Fallback
 
 
-def get_csv_generator(file):
-    iterator = csv.DictReader(file)
-    for row in iterator:
-        yield {
-            "id": row.get("id").strip(),
-            "text": row.get("text").strip(),
-        }
-
-
 def parse_csv(path: Path) -> list[dict[str, str]]:
     with path.open("r", encoding="utf-8") as file:
-        generator = get_csv_generator(file)
+        iterator = csv.DictReader(file)
+        generator = get_items_generator(iterator)
         return list(generator)
 
 
